@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Agenda DJs</title>
+  <style>
+    body {
+      background: #111 url('https://images.unsplash.com/photo-1587064242873-d58a05c6e1b5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    h1 { text-shadow: 0 0 10px #f0f; }
+    table {
+      margin: 20px auto;
+      border-collapse: collapse;
+      width: 90%;
+      background: rgba(0,0,0,0.7);
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #555;
+    }
+    input, select {
+      padding: 8px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      background: #f0f;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Agenda DJs 🎧</h1>
+
+  <form id="djForm">
+    <input type="text" id="horario" placeholder="Horário (ex: 20h-21h)" required>
+    <input type="text" id="dj" placeholder="Nome do DJ" required>
+    <input type="text" id="celular" placeholder="Celular" required>
+    <input type="text" id="estilo" placeholder="Estilo (ex: House)" required>
+    <button type="submit">Adicionar</button>
+  </form>
+
+  <h2>Line-up</h2>
+  <table id="agenda">
+    <thead>
+      <tr><th>Horário</th><th>DJ</th><th>Celular</th><th>Estilo</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const API_URL = https://script.google.com/macros/s/AKfycbwS3i4LdqWbsIGdvyCOaSIyWVk0qYye_J1ScYTDZoTPY7l1-BybW0VTnjCvtEq1l_mryQ/exec;
+
+    async function carregarAgenda() {
+      let res = await fetch(API_URL);
+      let data = await res.json();
+      let tbody = document.querySelector("#agenda tbody");
+      tbody.innerHTML = "";
+      data.slice(1).forEach(row => {
+        let tr = document.createElement("tr");
+        row.forEach(cell => {
+          let td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("djForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let body = {
+        horario: document.getElementById("horario").value,
+        dj: document.getElementById("dj").value,
+        celular: document.getElementById("celular").value,
+        estilo: document.getElementById("estilo").value
+      };
+      await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      e.target.reset();
+      carregarAgenda();
+    });
+
+    carregarAgenda();
+  </script>
+</body>
+</html>
